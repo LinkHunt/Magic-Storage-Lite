@@ -36,9 +36,11 @@ public sealed class StorageInventory
             if (!CanStack(stored, incoming) || stored.stack >= stored.maxStack) continue;
             int moved = System.Math.Min(incoming.stack, stored.maxStack - stored.stack);
             if (moved <= 0) continue;
-            ItemLoader.OnStack(stored, incoming, moved);
+            // Apply the physical transfer first. ItemLoader.OnStack mirrors Terraria's
+            // post-transfer hook contract and may move per-stack metadata between items.
             stored.stack += moved;
             incoming.stack -= moved;
+            ItemLoader.OnStack(stored, incoming, moved);
             if (incoming.stack <= 0) incoming.TurnToAir();
         }
 

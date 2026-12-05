@@ -24,6 +24,11 @@ internal sealed class StorageUIState : UIState
     private int tab;
     private int filter;
     private int sort;
+    private readonly List<StorageUIImageButton> filterButtons = new();
+    private readonly List<StorageUIImageButton> sortButtons = new();
+    private readonly List<StorageUIButton> actionButtons = new();
+    private int lastScreenWidth = -1;
+    private int lastScreenHeight = -1;
 
     private static readonly string[] FilterAssets =
     {
@@ -79,6 +84,7 @@ internal sealed class StorageUIState : UIState
             button.Top.Set(78f + (i / 11) * 30f, 0f);
             button.Width.Set(28f, 0f); button.Height.Set(28f, 0f);
             panel.Append(button);
+            filterButtons.Add(button);
         }
 
         for (int i = 0; i < SortAssets.Length; i++)
@@ -89,11 +95,12 @@ internal sealed class StorageUIState : UIState
             button.Top.Set(140f, 0f);
             button.Width.Set(28f, 0f); button.Height.Set(28f, 0f);
             panel.Append(button);
+            sortButtons.Add(button);
         }
 
         body = new UIText("", 0.72f);
-        body.Left.Set(12f, 0f); body.Top.Set(174f, 0f);
-        body.Width.Set(-24f, 1f); body.Height.Set(-235f, 1f);
+        body.Left.Set(12f, 0f);
+        body.Width.Set(-24f, 1f);
         panel.Append(body);
 
         AddAction("Deposit / Store", 8f, () =>
@@ -112,6 +119,9 @@ internal sealed class StorageUIState : UIState
         AddAction("Refresh", 332f, Refresh);
 
         Append(panel);
+        LayoutResponsiveControls(width, height);
+        lastScreenWidth = Main.screenWidth;
+        lastScreenHeight = Main.screenHeight;
         Refresh();
     }
 
@@ -126,9 +136,45 @@ internal sealed class StorageUIState : UIState
     private void AddAction(string text, float left, Action action)
     {
         var button = new StorageUIButton(text, action);
-        button.Left.Set(left, 0f); button.Top.Set(-42f, 1f);
         button.Width.Set(100f, 0f); button.Height.Set(32f, 0f);
         panel.Append(button);
+        actionButtons.Add(button);
+    }
+
+    // Reflow icon and action rows to the available panel width. The old fixed 11-column
+    // filter row and four-button footer overflowed on common phone widths.
+    private void LayoutResponsiveControls(float width, float height)
+    {
+        float innerWidth = System.Math.Max(28f, width - 16f);
+        int filterColumns = System.Math.Max(1, System.Math.Min(filterButtons.Count, (int)((innerWidth + 6f) / 34f)));
+        int filterRows = (filterButtons.Count + filterColumns - 1) / filterColumns;
+        for (int i = 0; i < filterButtons.Count; i++)
+        {
+            filterButtons[i].Left.Set(8f + (i % filterColumns) * 34f, 0f);
+            filterButtons[i].Top.Set(78f + (i / filterColumns) * 30f, 0f);
+        }
+
+        float sortTop = 78f + filterRows * 30f + 4f;
+        for (int i = 0; i < sortButtons.Count; i++)
+        {
+            sortButtons[i].Left.Set(8f + i * 34f, 0f);
+            sortButtons[i].Top.Set(sortTop, 0f);
+        }
+
+        float bodyTop = sortTop + 36f;
+        int actionColumns = System.Math.Max(1, System.Math.Min(actionButtons.Count, (int)((innerWidth + 8f) / 108f)));
+        int actionRows = (actionButtons.Count + actionColumns - 1) / actionColumns;
+        for (int i = 0; i < actionButtons.Count; i++)
+        {
+            int row = i / actionColumns;
+            int column = i % actionColumns;
+            actionButtons[i].Left.Set(8f + column * 108f, 0f);
+            actionButtons[i].Top.Set(-(8f + (actionRows - row) * 40f), 1f);
+        }
+
+        body.Top.Set(bodyTop, 0f);
+        body.Height.Set(-(bodyTop + actionRows * 40f + 12f), 1f);
+        panel.Recalculate();
     }
 
     private bool TryGetHeart(out StorageHeartEntity heart) => TileEntity.TryGet(heartPosition.X, heartPosition.Y, out heart);
@@ -268,7 +314,7 @@ internal sealed class StorageUIState : UIState
             text.AppendLine("Tap Deposit to store non-favorited inventory items.");
             text.AppendLine("Tap Withdraw to take the first visible stack.");
             text.AppendLine();
-            int shown = System.Math.Min(14, visible.Count);
+            int shown = System.Math.Min(Main.screenWidth < 480 ? 6 : 14, visible.Count);
             for (int i = 0; i < shown; i++) text.AppendLine($"{i + 1}. {visible[i].Name}  x{visible[i].stack}");
             if (shown == 0) text.AppendLine("(No items match this filter.)");
             if (used > capacity) text.AppendLine("Warning: saved inventory exceeds tier capacity; withdraw items to normalize it.");
@@ -308,6 +354,12 @@ internal sealed class StorageUIState : UIState
             panel.Width.Set(width, 0f); panel.Height.Set(height, 0f);
             panel.Left.Set((Main.screenWidth - width) / 2f, 0f);
             panel.Top.Set((Main.screenHeight - height) / 2f, 0f);
+            if (lastScreenWidth != Main.screenWidth || lastScreenHeight != Main.screenHeight)
+            {
+                LayoutResponsiveControls(width, height);
+                lastScreenWidth = Main.screenWidth;
+                lastScreenHeight = Main.screenHeight;
+            }
             panel.Recalculate();
         }
     }

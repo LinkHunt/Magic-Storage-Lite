@@ -1,29 +1,32 @@
-# Phase 3 Fixed - Validation Report
+# Phase 3 Repair - Static Validation Report
 
 Date: 2026-12-06
 
-## Performed
-- Inspected the existing Phase 3 source archive, upstream Magic Storage archive, BunnyLoader ExampleMod C# archive, and API audit.
-- Repaired storage inventory merge/withdraw/load behavior and added stack-hook plus serialized item-data checks.
-- Added multi-stack material consumption with inventory snapshot rollback if a consumption step fails.
-- Hardened upgrade root-branch validation.
-- Refused recipes with conditions because the Lite resolver does not evaluate biome/time/progression/custom conditions.
-- Cloned recipe output before spawning it.
-- Added image-backed Storage tab filter and sorting controls.
-- Bundled 17 gameplay textures and all 41 UI artwork PNGs (58 PNGs total).
-- Validated manifest JSON, literal asset references (dynamic asset roots checked separately), and rough C# delimiter balance.
-- Verified archive integrity after packaging.
+## Source changes in this repair package
+- Moved `ItemLoader.OnStack(destination, source, moved)` to after the storage inventory's stack counts are updated, matching Terraria's post-transfer hook contract and the supplied BunnyLoader ExampleMod patterns.
+- Reflowed filter buttons into as many columns as the current panel width permits.
+- Reflowed the four action buttons into one or two rows depending on available width.
+- Recomputed control layout when screen dimensions change, including orientation changes.
+- Reduced the storage preview item count on narrow screens to avoid the text list consuming the entire panel.
+- Updated README correctness notes to describe the actual implementation and remaining limitations.
+
+## Static checks performed
+- Parsed `manifest.json` as valid JSON.
+- Checked ZIP integrity after packaging.
+- Checked all literal `MagicStorageLite/Assets/Original/...` references in C# source against packaged files.
+- Confirmed the 17 gameplay texture files and 41 UI artwork files remain present.
+- Confirmed source files have balanced braces and parentheses using a lightweight lexical check.
 
 ## Not performed
-- No BunnyLoader compile or build.
-- No in-game runtime test.
-- No multiplayer test; this package remains single-player only.
-- No commit or push.
+- No BunnyLoader compile/build was run.
+- No in-game runtime test was run.
+- No multiplayer test was run; this project remains single-player only.
+- No commit or push was performed.
 
-## Known remaining limitations
-- SearchBar.png is bundled, but a text-entry search widget is not implemented because the exact input widget API was not confirmed from the supplied BunnyLoader example/API snapshot.
-- The Crafting tab still crafts the first available supported recipe rather than offering a full selectable recipe browser.
-- Recipes with conditions are intentionally excluded. Recipe-specific callbacks/custom consumption, recursive crafting, decrafting and shimmer are not simulated.
-- Stack matching uses ItemLoader stack hooks and strict ItemIO serialization comparison, but does not implement Magic Storage's pluggable cross-mod StorageAggregator API.
-- The network scan uses orthogonal adjacency and is a Lite simplification.
-- API signatures still require validation by the installed BunnyLoader Editor; static checks are not a substitute for compilation.
+## Remaining limitations
+- Search input and individual item selection/withdrawal are not implemented.
+- The Crafting tab still crafts the first available supported recipe rather than a selectable recipe browser.
+- Recipe conditions, recipe callbacks/custom consumption, recursive crafting, decrafting and shimmer are not simulated.
+- Exact output item data/prefix propagation for every recipe type is not guaranteed.
+- The storage graph remains an orthogonal adjacency simplification.
+- API compatibility still requires validation in the installed BunnyLoader Editor. Static checks are not a substitute for compilation or runtime testing.
