@@ -1,0 +1,18 @@
+{
+  "uid": "f4b3a8d1-91c2-4f5e-8d7a-6c2e9b1a5f40",
+  "id": "MagicStorageLite",
+  "name": "Magic Storage Lite",
+  "version": "0.1.1-phase3-fixed",
+  "authors": ["Ozan", "OpenAI"],
+  "summary": "A single-player-first, mobile-friendly storage and crafting network for BunnyLoader.",
+  "localizedSummaries": {"en-US": "A single-player-first, mobile-friendly storage and crafting network for BunnyLoader."},
+  "category": "Gameplay",
+  "license": "MIT",
+  "blVersion": 3,
+  "gameVersion": [301720, 301720],
+  "dependencies": [],
+  "links": [
+    {"title": "Magic Storage source", "url": "https://github.com/blushiemagic/MagicStorage"},
+    {"title": "BunnyLoader", "url": "https://github.com/JonataOliveiraa/Bunny-Loader"}
+  ]
+}

@@ -1,0 +1,17 @@
+MAGIC STORAGE LITE - ASSET MAP (PHASE 3 FIXED)
+
+The project ZIP now includes all required gameplay textures and the complete 41-file UI artwork set.
+
+Gameplay textures:
+- Assets/Original/Components/ (5 tile textures)
+- Assets/Original/Items/Components/ (5 placeable item textures)
+- Assets/Original/Items/Upgrades/ (7 upgrade textures)
+
+UI artwork copied from the upstream Assets folder:
+- Assets/Original/UI/ (41 PNGs: SearchBar, filters, recipe icons, sort icons, config and resize artwork)
+
+Filter and sorting buttons are now wired to the Storage tab. SearchBar.png and recipe/config artwork are included for subsequent UI work; a text-entry/search interaction and recipe browser are not yet implemented.
+
+Upstream source archive stores placeable item textures flat under Items/ and upgrades flat under Items/. The ZIP deliberately separates duplicate-named tile and item textures into the folders above so paths remain unambiguous.
+
+Preserve the upstream MIT license and attribution in ThirdPartyNotices/MagicStorage-LICENSE.txt.
